@@ -1,0 +1,37 @@
+language: java
+version: 17
+framework: spring-boot
+springBootVersion: 3.2.0
+buildTool: maven
+testFramework: junit5
+mockingLibrary: mockito
+
+packages:
+  root: uk.co.fleeblewidget.rpp
+  services: ${root}.services
+  controllers: ${root}.controllers
+  models: ${root}.models
+  exceptions: ${root}.exceptions
+
+conventions:
+  naming:
+    serviceSuffix: Service
+    controllerSuffix: Controller
+    testSuffix: Test
+  casing: camelCase
+  
+libraries:
+  validation: jakarta.validation
+  
+testing:
+  mockStrategy: mockito
+  
+code:
+  lineLength: 100
+  indent: 2
+
+maven:
+  groupId: com.example
+  artifactId: rpp-service
+  version: 1.0.0-SNAPSHOT
+  packaging: jar

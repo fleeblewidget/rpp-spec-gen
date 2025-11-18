@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPP Domain Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #666;
+    }
+
+    .user-selector {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .user-selector h2 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .user-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-btn {
+      padding: 10px 20px;
+      border: 2px solid #667eea;
+      background: white;
+      color: #667eea;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .user-btn:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .user-btn.active {
+      background: #667eea;
+      color: white;
+    }
+
+    .operations {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .operation-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .operation-card h3 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      color: #555;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background: #5568d3;
+    }
+
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .results {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .results h2 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .result-item {
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .result-item.success {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+    }
+
+    .result-item.error {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+
+    .result-item.info {
+      background: #d1ecf1;
+      border: 1px solid #bee5eb;
+      color: #0c5460;
+    }
+
+    .current-user {
+      background: #e3f2fd;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #1565c0;
+    }
+
+    .note {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      color: #856404;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>RPP Domain Management</h1>
+      <p>Test interface for RESTful Provisioning Protocol domain operations</p>
+    </div>
+
+    <div class="note">
+      <strong>Note:</strong> This is a demonstration interface. In production, the backend would be at a real API endpoint. 
+      Currently configured for: <strong>http://localhost:8080/api/domains</strong>
+    </div>
+
+    <div class="user-selector">
+      <h2>Select User Context</h2>
+      <div class="user-buttons">
+        <button class="user-btn active" data-user="registrar1">Registrar 1</button>
+        <button class="user-btn" data-user="registrar2">Registrar 2</button>
+        <button class="user-btn" data-user="admin">Registry Admin</button>
+      </div>
+      <div class="current-user" id="currentUser"></div>
+    </div>
+
+    <div class="operations">
+      <div class="operation-card">
+        <h3>Check Availability (Simple)</h3>
+        <form id="availabilityForm">
+          <div class="form-group">
+            <label>Domain Name</label>
+            <input type="text" id="availabilityName" placeholder="example.uk" required>
+          </div>
+          <button type="submit" class="btn">Check Availability</button>
+        </form>
+      </div>
+
+      <div class="operation-card">
+        <h3>Check Operation (Detailed)</h3>
+        <form id="operationCheckForm">
+          <div class="form-group">
+            <label>Domain Name</label>
+            <input type="text" id="operationCheckName" placeholder="example.uk" required>
+          </div>
+          <div class="form-group">
+            <label>Operation</label>
+            <select id="operationCheckOperation" required>
+              <option value="CREATE">CREATE</option>
+              <option value="RESTORE">RESTORE</option>
+              <option value="RENEW">RENEW</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">Check Operation</button>
+        </form>
+      </div>
+
+      <div class="operation-card">
+        <h3>Create Domain</h3>
+        <form id="createForm">
+          <div class="form-group">
+            <label>Domain Name</label>
+            <input type="text" id="createName" placeholder="example.uk" required>
+          </div>
+          <div class="form-group">
+            <label>Duration (e.g., 1y, 18m, 30d)</label>
+            <input type="text" id="createDuration" placeholder="1y" required>
+          </div>
+          <div class="form-group" id="createRegistrarGroup" style="display:none;">
+            <label>Registrar (Registry Admin only)</label>
+            <input type="text" id="createRegistrar" placeholder="registrar-1">
+          </div>
+          <button type="submit" class="btn">Create Domain</button>
+        </form>
+      </div>
+
+      <div class="operation-card">
+        <h3>Read Domain</h3>
+        <form id="readForm">
+          <div class="form-group">
+            <label>Domain Name</label>
+            <input type="text" id="readName" placeholder="example.uk" required>
+          </div>
+          <button type="submit" class="btn">Read Domain</button>
+        </form>
+      </div>
+
+      <div class="operation-card">
+        <h3>Renew Domain</h3>
+        <form id="renewForm">
+          <div class="form-group">
+            <label>Domain Name</label>
+            <input type="text" id="renewName" placeholder="example.uk" required>
+          </div>
+          <div class="form-group">
+            <label>Duration (e.g., 1y, 18m, 30d)</label>
+            <input type="text" id="renewDuration" placeholder="1y" required>
+          </div>
+          <button type="submit" class="btn">Renew Domain</button>
+        </form>
+      </div>
+
+      <div class="operation-card">
+        <h3>Delete Domain</h3>
+        <form id="deleteForm">
+          <div class="form-group">
+            <label>Domain Name</label>
+            <input type="text" id="deleteName" placeholder="example.uk" required>
+          </div>
+          <button type="submit" class="btn">Delete Domain</button>
+        </form>
+      </div>
+
+      <div class="operation-card">
+        <h3>Restore Domain</h3>
+        <form id="restoreForm">
+          <div class="form-group">
+            <label>Domain Name</label>
+            <input type="text" id="restoreName" placeholder="example.uk" required>
+          </div>
+          <button type="submit" class="btn">Restore Domain</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="results">
+      <h2>Results</h2>
+      <div id="resultsContainer">
+        <div class="result-item info">Ready to test RPP operations...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:8080/api/domains';
+    
+    const users = {
+      registrar1: {
+        userId: 'user-reg1',
+        role: 'REGISTRAR',
+        registrarId: 'registrar-1',
+        display: 'Registrar 1 (registrar-1)'
+      },
+      registrar2: {
+        userId: 'user-reg2',
+        role: 'REGISTRAR',
+        registrarId: 'registrar-2',
+        display: 'Registrar 2 (registrar-2)'
+      },
+      operator: {
+        userId: 'admin-1',
+        role: 'REGISTRY_ADMIN',
+        registrarId: null,
+        display: 'Registry Admin'
+      }
+    };
+
+    let currentUser = users.registrar1;
+
+    // User selection
+    document.querySelectorAll('.user-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.user-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentUser = users[btn.dataset.user];
+        updateUserDisplay();
+        updateCreateForm();
+      });
+    });
+
+    function updateUserDisplay() {
+      document.getElementById('currentUser').textContent = 
+        `Acting as: ${currentUser.display}`;
+    }
+
+    function updateCreateForm() {
+      const registrarGroup = document.getElementById('createRegistrarGroup');
+      if (currentUser.role === 'REGISTRY_ADMIN') {
+        registrarGroup.style.display = 'block';
+        document.getElementById('createRegistrar').required = true;
+      } else {
+        registrarGroup.style.display = 'none';
+        document.getElementById('createRegistrar').required = false;
+      }
+    }
+
+    function addResult(type, message, data = null) {
+      const container = document.getElementById('resultsContainer');
+      const item = document.createElement('div');
+      item.className = `result-item ${type}`;
+      
+      const timestamp = new Date().toLocaleTimeString();
+      let content = `[${timestamp}] ${message}`;
+      
+      if (data) {
+        content += '\n\n' + JSON.stringify(data, null, 2);
+      }
+      
+      item.textContent = content;
+      container.insertBefore(item, container.firstChild);
+      
+      // Keep only last 10 results
+      while (container.children.length > 10) {
+        container.removeChild(container.lastChild);
+      }
+    }
+
+    function getHeaders() {
+      const headers = {
+        'Content-Type': 'application/json',
+        'X-User-Id': currentUser.userId,
+        'X-User-Role': currentUser.role
+      };
+      
+      if (currentUser.registrarId) {
+        headers['X-Registrar-Id'] = currentUser.registrarId;
+      }
+      
+      return headers;
+    }
+
+    // Check Availability (Simple)
+    document.getElementById('availabilityForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('availabilityName').value;
+      
+      try {
+        const response = await fetch(`${API_BASE}/${name}/availability`, {
+          method: 'GET',
+          headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          const availabilityMsg = data.available 
+            ? `✓ Domain is available`
+            : `✗ Domain is not available`;
+          addResult(data.available ? 'success' : 'info', 
+                    `Simple availability: ${name} - ${availabilityMsg}`, data);
+        } else {
+          addResult('error', `Availability check failed: ${data.error || 'Unknown error'}`, data);
+        }
+      } catch (error) {
+        addResult('error', `Network error: ${error.message}`);
+      }
+    });
+
+    // Check Operation (Detailed)
+    document.getElementById('operationCheckForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('operationCheckName').value;
+      const operation = document.getElementById('operationCheckOperation').value;
+      
+      try {
+        const response = await fetch(`${API_BASE}/${name}/operation-check?operation=${operation}`, {
+          method: 'GET',
+          headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          let operationMsg;
+          if (data.canPerform) {
+            if (data.price.amount === 0) {
+              operationMsg = `✓ Can ${operation} - Free`;
+            } else {
+              operationMsg = `✓ Can ${operation} - £${data.price.amount} ${data.price.currency}`;
+            }
+          } else {
+            operationMsg = `✗ Cannot ${operation} - ${data.reason}`;
+          }
+          addResult(data.canPerform ? 'success' : 'info', 
+                    `Operation check: ${name} - ${operationMsg}`, data);
+        } else {
+          addResult('error', `Operation check failed: ${data.error || 'Unknown error'}`, data);
+        }
+      } catch (error) {
+        addResult('error', `Network error: ${error.message}`);
+      }
+    });
+
+    // Create Domain
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const body = {
+        name: document.getElementById('createName').value,
+        duration: document.getElementById('createDuration').value
+      };
+      
+      if (currentUser.role === 'REGISTRY_ADMIN') {
+        body.registrar = document.getElementById('createRegistrar').value;
+      }
+      
+      try {
+        const response = await fetch(API_BASE, {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify(body)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          addResult('success', `Domain created: ${body.name}`, data);
+          e.target.reset();
+        } else {
+          addResult('error', `Create failed: ${data.error || 'Unknown error'}`, data);
+        }
+      } catch (error) {
+        addResult('error', `Network error: ${error.message}`);
+      }
+    });
+
+    // Read Domain
+    document.getElementById('readForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('readName').value;
+      
+      try {
+        const response = await fetch(`${API_BASE}/${name}`, {
+          method: 'GET',
+          headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          addResult('success', `Domain retrieved: ${name}`, data);
+        } else {
+          addResult('error', `Read failed: ${data.error || 'Unknown error'}`, data);
+        }
+      } catch (error) {
+        addResult('error', `Network error: ${error.message}`);
+      }
+    });
+
+    // Renew Domain
+    document.getElementById('renewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('renewName').value;
+      const body = {
+        duration: document.getElementById('renewDuration').value
+      };
+      
+      try {
+        const response = await fetch(`${API_BASE}/${name}/renew`, {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify(body)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          addResult('success', `Domain renewed: ${name}`, data);
+          e.target.reset();
+        } else {
+          addResult('error', `Renew failed: ${data.error || 'Unknown error'}`, data);
+        }
+      } catch (error) {
+        addResult('error', `Network error: ${error.message}`);
+      }
+    });
+
+    // Delete Domain
+    document.getElementById('deleteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('deleteName').value;
+      
+      try {
+        const response = await fetch(`${API_BASE}/${name}`, {
+          method: 'DELETE',
+          headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          addResult('success', `Domain deleted: ${name}`, data);
+          e.target.reset();
+        } else {
+          addResult('error', `Delete failed: ${data.error || 'Unknown error'}`, data);
+        }
+      } catch (error) {
+        addResult('error', `Network error: ${error.message}`);
+      }
+    });
+
+    // Restore Domain
+    document.getElementById('restoreForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('restoreName').value;
+      
+      try {
+        const response = await fetch(`${API_BASE}/${name}/restore`, {
+          method: 'POST',
+          headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          addResult('success', `Domain restored: ${name}`, data);
+          e.target.reset();
+        } else {
+          addResult('error', `Restore failed: ${data.error || 'Unknown error'}`, data);
+        }
+      } catch (error) {
+        addResult('error', `Network error: ${error.message}`);
+      }
+    });
+
+    // Initialize
+    updateUserDisplay();
+    updateCreateForm();
+  </script>
+</body>
+</html>
